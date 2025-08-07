@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+h2 {
+  width: 90%;
+
+}  
+
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 90%;
+
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even) {
+  background-color: #dddddd;
+}
+</style>
+</head>
+<body>
+  
+ <h2>Add PC/NPC</h2>
+   
+  <p>
+  
+    
+    Name: <input id="name" size ="8"> 
+
+    Initiative: <input id="initiativeInput" size ="2">
+    <button onclick="addInitiative()">Add</button>
+
+  <p>
+    
+  Delete PC/NPC: <input placeholder="#" id="deletInput" size ="2"> 
+  <button onclick="deleteInitiative()">Delete</button>
+    
+
+    
+<h2 id = "initiativeDisplay">Initiative</h2>
+
+<table id="initiative">
+  <tr>
+    <th>NPC/PC</th>
+    <th>Initiative Role</th>
+    <th>Turn Order</th>
+  </tr>
+  <tr>
+    <td>NA</td>
+    <td>NA</td>
+    <td>NA</td>
+  </tr> 
+</table>
+  
+ <p>
+   
+   <h2 id="turnsLabel"> Round/Turn </h2>
+     
+    <button id="nextButton" onclick="nextTurn()">Next Turn</button>
+    
+    <br> 
+  
+    <i id="turnText"></i>
+  
+<script>
+  
+  var initiativesArray = []
+  
+   var x = document.getElementById("initiative");
+   x.style.display = "none";
+  
+   document.getElementById("initiativeDisplay").style.display = "none";
+  
+  document.getElementById("turnsLabel").style.display = "none";
+  document.getElementById("nextButton").style.display = "none";
+  
+  
+  var turns
+  
+  function addInitiative(){
+    
+    // show items
+    
+    document.getElementById("turnsLabel").style.display = "block";
+    document.getElementById("nextButton").style.display = "block";
+  
+    
+    document.getElementById("initiativeDisplay").style.display = "block";
+    
+   // gets variables inputed by player
+    
+    var name = document.getElementById("name").value; 
+    
+    var initiative = document.getElementById("initiativeInput").value;
+    
+    initiative = parseInt(initiative, 10)
+    
+    initiativesArray.push([initiative, name]);
+     
+    // sorts data
+    
+    initiativesArray.sort(function(a, b) {
+      if (a[0] == b[0]) {
+        return a[1] - b[1];
+      }
+    return b[0] - a[0];
+    });
+    
+    // displays table    
+    x.style.display = "block";
+    
+    // fills out table
+    
+    var table = document.getElementById("initiative");
+    var rowAmount = initiativesArray.length;
+
+    for(var i = 0; i < rowAmount; i++){
+      
+    var row = table.insertRow(i + 1);
+    var cell1 = row.insertCell(0);
+    var cell2 = row.insertCell(1);
+    var cell3 = row.insertCell(2);
+    cell1.innerHTML = initiativesArray[i][1];;
+    cell2.innerHTML = initiativesArray[i][0];
+    cell3.innerHTML = i + 1;
+     x.rows[rowAmount + 1].style.display = "none";
+    }
+    
+    turns = rowAmount
+    
+  }
+  
+  var currentTurn = 0
+  
+  var currentRound = 0
+
+  var reversed = initiativesArray.reverse();
+  
+  
+  function deleteInitiative(){
+    var deletedRow = parseInt(document.getElementById("deletInput").value, 10)
+    
+    if(deletedRow > initiativesArray.length){
+      if(initiativesArray.length === 0){
+        deletedRow = 1
+      } else {
+        deletedRow = initiativesArray.length
+      }
+    }
+    
+    deletedRow--
+    initiativesArray.splice(deletedRow, 1);
+
+    
+    
+    document.getElementById("initiative").deleteRow(deletedRow + 1);
+  }
+  
+  
+  function nextTurn(){
+  
+  console.log(reversed)
+    
+  if(currentTurn >= initiativesArray.length){
+    currentTurn = 0
+    currentRound++
+  }
+  
+  currentRound++
+  currentTurn++
+    
+  document.getElementById("turnText").innerHTML = "It is round #" + currentRound + " and turn #" + currentTurn 
+  
+  currentRound--
+  currentTurn--
+  
+  document.getElementById("turnText").innerHTML = document.getElementById("turnText").innerHTML + ". It is also " + initiativesArray[initiativesArray.length - currentTurn - 1][1]+ "'s turn."
+  
+  
+  
+  currentTurn++
+  }
+
+</script>
+
+</body>
+</html>
